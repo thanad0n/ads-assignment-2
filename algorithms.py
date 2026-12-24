@@ -56,8 +56,18 @@ def total_file_size(node: dict[str, Any], ext: str | None = None) -> int:
     Target Time Complexity: O(N), where N is the total number of nodes in the tree.
     """
     # TODO (Commit 4): Implement multiple recursion over folder children
-    pass
-
+    node_type = node.get("type")
+    size = node.get("size", 0)
+    if node_type == "file":
+        if ext is None or node.get("name", "").endswith(ext):
+            return size
+        else:
+            return 0
+    if node_type == "folder":
+        total_size = size  # Include folder's own metadata size
+        for child in node.get("children", []):
+            total_size += total_file_size(child, ext)
+        return total_size
 
 def find_first_at_least(sorted_data: list[int], target: int) -> int:
     """Return the smallest index i in [0, len(sorted_data)] such that
