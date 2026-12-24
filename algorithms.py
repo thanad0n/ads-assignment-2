@@ -58,17 +58,19 @@ def total_file_size(node: dict[str, Any], ext: str | None = None) -> int:
     # TODO (Commit 4): Implement multiple recursion over folder children
     node_type = node.get("type")
     size = node.get("size", 0)
+
     if node_type == "file":
         if ext is None or node.get("name", "").endswith(ext):
             return size
-        else:
-            return 0
-    if node_type == "folder":
-        total_size = size  # Include folder's own metadata size
-        for child in node.get("children", []):
-            total_size += total_file_size(child, ext)
-        return total_size
+        return 0
 
+    if node_type == "folder":
+        total = size if ext is None else 0
+        for child in node.get("children", []):
+            total += total_file_size(child, ext)
+        return total
+
+    return 0
 def find_first_at_least(sorted_data: list[int], target: int) -> int:
     """Return the smallest index i in [0, len(sorted_data)] such that
     sorted_data[i] >= target (or len(sorted_data) if every element is < target).
